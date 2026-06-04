@@ -1,0 +1,383 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+
+void main() {
+  runApp(const MedicalQuizApp());
+}
+
+class MedicalQuizApp extends StatelessWidget {
+  const MedicalQuizApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Révision ECN Cameroun',
+      theme: ThemeData(
+        primarySwatch: Colors.teal,
+        scaffoldBackgroundColor: const Color(0xFFF5F7FA),
+        fontFamily: 'Roboto',
+      ),
+      home: const HomeScreen(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+// --- ÉCRAN D'ACCUEIL ---
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // Questions de démonstration extraites de votre document
+  List<Map<String, dynamic>> quizQuestions = [
+    {
+      "question": "L’hypospadias est associé avec laquelle des propositions suivantes ?",
+      "options": {
+        "A": "Le déplacement ventral du méat urétral",
+        "B": "L’incidence élevée de cryptorchidie",
+        "C": "Le degré de l’hypospadias exige la réparation",
+        "D": "Toutes les réponses ci-dessus",
+        "E": "Aucune des réponses ci-dessus"
+      },
+      "correctAnswer": "D"
+    },
+    {
+      "question": "Dans une série de radiographies gastro-intestinales, un élargissement du balayage duodénal avec déplacement vers le bas et vers la droite est souvent significatif de laquelle des conditions suivantes ?",
+      "options": {
+        "A": "La position anormale de l’estomac",
+        "B": "La tumeur de la tête du pancréas",
+        "C": "L’occlusion partielle du jéjunum",
+        "D": "L’élargissement du lobe gauche du foie",
+        "E": "Toutes les réponses ci-dessus"
+      },
+      "correctAnswer": "B"
+    },
+    {
+      "question": "Une femme enceinte de 30 ans G3P2, proche du terme se présente avec des plaintes de douleurs lombaires d’une durée d’un jour. L’examen révèle un col utérin dilaté de 3cm. Une injection d’un analgésique a été donnée, ce qui a contribué à soulager la douleur. Une heure plus tard, la patiente développe soudainement une hypotension et une tachycardie. Le diagnostic le plus probable est :",
+      "options": {
+        "A": "Le placenta praevia",
+        "B": "Le décollement placentaire",
+        "C": "La rupture utérine",
+        "D": "Un faux travail",
+        "E": "Aucune des réponses ci-dessus"
+      },
+      "correctAnswer": "C"
+    }
+  ];
+
+  // Fonction pour importer un fichier JSON de QCM depuis l'iPhone
+  async void _importJSONFiles() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+
+    if (result != null && result.files.single.path != null) {
+      File file = File(result.files.single.path!);
+      String content = await file.readAsString();
+      try {
+        List<dynamic> parsedJson = json.decode(content);
+        setState(() {
+          quizQuestions = List<Map<String, dynamic>>.from(parsedJson);
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("${quizQuestions.length} questions importées avec succès !")),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Erreur de format du fichier JSON.")),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Examen National de Synthèse Clinique', style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.teal,
+        centerTitle: true,
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.school_rounded, size: 100, color: Colors.teal),
+              const SizedBox(height: 20),
+              const Text(
+                "Préparation ECN Cameroun",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black87),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                "${quizQuestions.length} questions chargées",
+                style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+              ),
+              const SizedBox(height: 40),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.teal,
+                  minimumSize: const Size(250, 55),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => QuizScreen(questions: quizQuestions)),
+                  );
+                },
+                icon: const Icon(Icons.play_arrow_rounded, size: 28, color: Colors.white),
+                label: const Text("DÉBARRER LA SÉANCE", style: TextStyle(fontSize: 18, color: Colors.white)),
+              ),
+              const SizedBox(height: 15),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(250, 55),
+                  side: const BorderSide(color: Colors.teal, width: 2),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                ),
+                onPressed: _importJSONFiles,
+                icon: const Icon(Icons.upload_file_rounded, size: 24, color: Colors.teal),
+                label: const Text("IMPORTER UN QCM (JSON)", style: TextStyle(fontSize: 16, color: Colors.teal)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// --- ÉCRAN DE QUIZ (FLUIDE & MODERNE) ---
+class QuizScreen extends StatefulWidget {
+  final List<Map<String, dynamic>> questions;
+  const QuizScreen({Key? key, required this.questions}) : super(key: key);
+
+  @override
+  State<QuizScreen> createState() => _QuizScreenState();
+}
+
+class _QuizScreenState extends State<QuizScreen> {
+  int _currentIndex = 0;
+  String? _selectedOption;
+  bool _isAnswered = false;
+  int _score = 0;
+
+  void _checkAnswer(String option) {
+    if (_isAnswered) return;
+    setState(() {
+      _selectedOption = option;
+      _isAnswered = true;
+      if (_selectedOption == widget.questions[_currentIndex]['correctAnswer']) {
+        _score++;
+      }
+    });
+  }
+
+  void _nextQuestion() {
+    if (_currentIndex < widget.questions.length - 1) {
+      setState(() {
+        _currentIndex++;
+        _selectedOption = null;
+        _isAnswered = false;
+      });
+    } else {
+      _showResultDialog();
+    }
+  }
+
+  void _showResultDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text("Session Terminée !", textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("Votre score final est de :", style: TextStyle(color: Colors.grey.shade600, fontSize: 16)),
+            const SizedBox(height: 15),
+            Text("$_score / ${widget.questions.length}", style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.teal)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context); // Ferme la boîte de dialogue
+              Navigator.pop(context); // Retour à l'accueil
+            },
+            child: const Text("OK", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.questions.isEmpty) {
+      return const Scaffold(body: Center(child: Text("Aucune question disponible.")));
+    }
+
+    final currentQ = widget.questions[_currentIndex];
+    final options = currentQ['options'] as Map<String, dynamic>;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Question ${_currentIndex + 1}/${widget.questions.length}", style: const TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.teal,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Barre de progression linéaire
+            LinearProgressIndicator(
+              value: (_currentIndex + 1) / widget.questions.length,
+              backgroundColor: Colors.grey.shade300,
+              color: Colors.teal,
+              minHeight: 6,
+            ),
+            const SizedBox(height: 25),
+            // La Question
+            Text(
+              currentQ['question'],
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.4),
+            ),
+            const SizedBox(height: 25),
+            // Les Options de réponse
+            Expanded(
+              child: ListView(
+                children: options.entries.map((entry) {
+                  bool isCorrect = entry.key == currentQ['correctAnswer'];
+                  bool isSelected = entry.key == _selectedOption;
+
+                  Color btnColor = Colors.white;
+                  Color textColor = Colors.black87;
+                  BorderSide border = BorderSide(color: Colors.grey.shade300);
+
+                  if (_isAnswered) {
+                    if (isCorrect) {
+                      btnColor = Colors.green.shade50;
+                      border = const BorderSide(color: Colors.green, width: 2);
+                      textColor = Colors.green.shade900;
+                    } else if (isSelected) {
+                      btnColor = Colors.red.shade50;
+                      border = const BorderSide(color: Colors.red, width: 2);
+                      textColor = Colors.red.shade900;
+                    }
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: btnColor,
+                          elevation: isSelected ? 2 : 0,
+                          side: border,
+                          padding: const EdgeInsets.all(16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                          alignment: Alignment.centerLeft,
+                        ),
+                        onPressed: () => _checkAnswer(entry.key),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "${entry.key}. ",
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textColor),
+                            ),
+                            Expanded(
+                              child: Text(
+                                entry.value,
+                                style: TextStyle(fontSize: 16, color: textColor, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            // Bouton de validation / suivant
+            if (_isAnswered)
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 10.0),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.teal,
+                      padding: const EdgeInsets.all(16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    ),
+                    onPressed: _nextQuestion,
+                    child: Text(
+                      _currentIndex == widget.questions.length - 1 ? "VOIR LE RÉSULTAT" : "QUESTION SUIVANTE",
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+name: medical_quiz_app
+description: Application de révision QCM pour l'ECN.
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  file_picker: ^8.0.0 # <-- TRÈS IMPORTANT : Ajoute le support d'importation de fichiers
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+[
+  {
+    "question": "La cause d’hématome sous-dural traumatique est souvent :",
+    "options": {
+      "A": "Une fracture du crâne",
+      "B": "Une lèsion étendue de la tête",
+      "C": "Une lèsion sévère ou légère de la tête",
+      "D": "Une déchirure de l’artère méningée moyenne",
+      "E": "Toutes les réponses ci-dessus"
+    },
+    "correctAnswer": "C"
+  },
+  {
+    "question": "Le carcinome du sommet du poumon (syndrome de pancoast-tobias) produit typiquement lequel des aspects cliniques suivants :",
+    "options": {
+      "A": "L’atéléctasie du segment apical incriminé",
+      "B": "Le syndrome de horner",
+      "C": "Une douleur aux dermatomes D4 et D5",
+      "D": "Une toux non productive",
+      "E": "Une hémoptysie"
+    },
+    "correctAnswer": "B"
+  }
+]
