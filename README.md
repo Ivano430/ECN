@@ -30,7 +30,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .header-logo span{color:var(--accent)}
 .score-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:.8rem;font-weight:500}
 .score-badge b{color:var(--accent)}
-.cfg-btn{background:none;border:none;font-size:1.3rem;cursor:pointer;padding:4px}
 .page{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column}
 .page.active{display:flex}
 .home-hero{padding:28px 20px 20px;background:linear-gradient(180deg,#0d1526 0%,var(--bg) 100%);flex-shrink:0}
@@ -136,20 +135,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .nav-label{font-size:.63rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
 .nav-item.active .nav-label{color:var(--accent)}
 .nav-item.active .nav-icon{transform:translateY(-2px)}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;display:flex;align-items:flex-end;transition:opacity .3s}
-.modal-overlay.hidden{opacity:0;pointer-events:none}
-.modal-sheet{width:100%;background:var(--surface);border-radius:24px 24px 0 0;padding:24px 24px calc(28px + var(--safe-bot))}
-.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
-.modal-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:6px}
-.modal-sub{font-size:.85rem;color:var(--muted);margin-bottom:18px;line-height:1.6}
-.steps-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:18px}
-.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
-.step:last-child{margin-bottom:0}
-.step-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:white;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-.step-text{font-size:.82rem;color:#cbd5e1;line-height:1.5}
-.step-text a{color:var(--accent2)}
-.modal-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;font-size:.95rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:16px;transition:border-color .2s}
-.modal-input:focus{border-color:var(--accent)}
 .toast{position:fixed;bottom:calc(85px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 20px;font-size:.88rem;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.4)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.success{border-color:var(--green);color:var(--green)}
@@ -172,11 +157,8 @@ textarea:focus{border-color:var(--accent)}
     <div class="header-logo">ECN<span>Pro</span></div>
     <div style="display:flex;gap:8px;align-items:center">
       <div class="score-badge">Score : <b id="globalScore">—</b></div>
-      <button class="cfg-btn" onclick="showKeyModal()">⚙️</button>
     </div>
   </div>
-
-  <!-- HOME -->
 
   <div class="page active" id="page-home">
     <div class="home-hero">
@@ -191,8 +173,6 @@ textarea:focus{border-color:var(--accent)}
     <div class="section-title">Sessions de révision</div>
     <div class="session-list" id="sessionList"></div>
   </div>
-
-  <!-- QCM -->
 
   <div class="page" id="page-qcm" style="overflow:hidden">
     <div class="qcm-header">
@@ -219,8 +199,6 @@ textarea:focus{border-color:var(--accent)}
     </div>
   </div>
 
-  <!-- RESULTS -->
-
   <div class="page" id="page-results">
     <div class="results-wrap">
       <div class="result-circle">
@@ -239,8 +217,6 @@ textarea:focus{border-color:var(--accent)}
       </div>
     </div>
   </div>
-
-  <!-- GÉNERER -->
 
   <div class="page" id="page-add">
     <div class="add-header">
@@ -291,8 +267,6 @@ textarea:focus{border-color:var(--accent)}
     </div>
   </div>
 
-  <!-- BROWSE -->
-
   <div class="page" id="page-browse" style="overflow:hidden">
     <div class="browse-header">
       <div class="browse-title">Toutes les questions</div>
@@ -319,24 +293,6 @@ textarea:focus{border-color:var(--accent)}
   </div>
 </div>
 
-<!-- MODAL CLÉ GEMINI -->
-
-<div class="modal-overlay hidden" id="keyModal" onclick="closeModalOutside(event)">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">🔑 Clé API Gemini (100% gratuit)</div>
-    <div class="modal-sub">Nécessaire pour générer des QCM par IA. Aucune carte bancaire — compte Google suffit.</div>
-    <div class="steps-box">
-      <div class="step"><div class="step-num">1</div><div class="step-text">Aller sur <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a></div></div>
-      <div class="step"><div class="step-num">2</div><div class="step-text">Se connecter avec un compte Google</div></div>
-      <div class="step"><div class="step-num">3</div><div class="step-text">Cliquer <b>"Create API key"</b> → copier la clé</div></div>
-      <div class="step"><div class="step-num">4</div><div class="step-text">Coller la clé ci-dessous et enregistrer</div></div>
-    </div>
-    <input type="text" class="modal-input" id="keyInput" placeholder="AIzaSy…" autocomplete="off" spellcheck="false">
-    <button class="btn-primary" onclick="saveKey()">✅ Enregistrer la clé</button>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -350,7 +306,7 @@ const SESSIONS_DEFAULT=[
 {q:"IRA post-op, kaliémie 7,5 mEq/L, ondes T pointues à l'ECG. Quel traitement EN PREMIER ?",options:["Insuline + glucose","Bicarbonate de sodium","Gluconate de calcium","Kayexalate (polystyrène)","Furosémide"],answer:2,explanation:"Le gluconate de calcium est l'URGENCE ABSOLUE : action en 1-3 min, il stabilise la membrane myocardique et prévient la fibrillation ventriculaire. Il n'abaisse pas la kaliémie. L'insuline+glucose et le bicarbonate font entrer K+ dans les cellules (action en 15-30 min)."},
 {q:"Oligurie post-op. Quelle valeur oriente vers l'HYPOVOLÉMIE (cause pré-rénale) ?",options:["Natriurie 28 mEq/L","Chlorure urinaire 15 mEq/L","FENa inférieure à 1%","Rapport créatinine U/S égal à 20","Osmolarité urinaire 350 mOsm/kg"],answer:2,explanation:"La FENa < 1% est le marqueur le plus fiable d'une cause pré-rénale : le tubule rénal hyperréabsorbe le sodium pour compenser l'hypovolémie. Natriurie < 20 mEq/L, FENa < 1%, osmolarité > 500 mOsm/kg = tableau pré-rénal."},
 {q:"Enfant 4 ans, TCE, sang derrière le tympan gauche. Le scanner montrera probablement :",options:["Hématome sous-dural","Hématome épidural","Hémorragie intra-ventriculaire","Fracture de la base du crâne","Hydrocéphalie"],answer:3,explanation:"L'hémotympan (sang derrière le tympan) est pathognomonique d'une fracture du rocher (os temporal = base du crâne). Triade : hémotympan + signe de Battle (ecchymose mastoïdienne) + otorrhée de LCR. Rechercher une paralysie faciale associée."},
-{q:"Adolescente 16 ans, angine récente, état de choc, douleur hypochondre gauche, abdomen rigide. Diagnostic ?",options:["Pyélonéphrite aiguë","Syndrome de Fitz-Hugh-Curtis","Ulcère peptique perforé","Péritonite bactérienne primaire","Rupture de la rate"],answer:4,explanation:"Rupture splénique sur mononucléose infectieuse (MNI / EBV). L'angine à EBV précède la rupture traumatique ou spontanée de la rate. Choc hémorragique + douleur en hypochondre gauche + abdomen rigide = hémopéritoine. Splénectomie ou chirurgie conservatrice en urgence."},
+{q:"Adolescente 16 ans, angine récente, état de choc, douleur hypochondre gauche, abdomen rigide. Diagnostic ?",options:["Pyélonéphrite aiguë","Syndrome de Fitz-Hugh-Curtis","Ulcère peptique perforé","Péritonite bactérienne primaire","Rupture de la rate"],answer:4,explanation:"Rupture splénique sur mononucléose infectieuse (MNI / EBV). L'angine à EBV précède la rupture traumatique ou spontanée de la rate. Choc hémorragie + douleur en hypochondre gauche + abdomen rigide = hémopéritoine. Splénectomie ou chirurgie conservatrice en urgence."},
 {q:"Quelle douleur abdominale aiguë nécessite TOUJOURS une chirurgie en urgence ?",options:["Pancréatite aiguë","Ischémie mésentérique aiguë","Diverticulite aiguë","Cholécystite aiguë","Maladie de Crohn aiguë"],answer:1,explanation:"L'ischémie mésentérique aiguë = urgence chirurgicale ABSOLUE. Toute ischémie intestinale > 6h aboutit à une nécrose irréversible. Mortalité > 70% si retard. Les autres pathologies peuvent être gérées médicalement en 1ère intention."},
 {q:"Iléus biliaire — définition correcte ?",options:["Empierrement cholédocien","Péritonite par perforation vésiculaire","Occlusion inflammatoire du grêle au contact d'une cholécystite","Occlusion mécanique du grêle par un calcul vésiculaire migré","Aucune réponse correcte"],answer:3,explanation:"L'iléus biliaire = occlusion mécanique du grêle par un calcul biliaire migré via une fistule bilio-digestive (cholécysto-duodénale ++). Triade de Rigler (pathognomonique) : pneumobilie + calcul ectopique visible + occlusion du grêle. Sujet âgé, femme ++."},
 {q:"Complication que la diverticulose sigmoïdienne NE PROVOQUE PAS ?",options:["Dégénérescence maligne","Hémorragie digestive basse","Abcès périsigmoïdien","Péritonite généralisée par perforation","Fistule sigmoïdo-vésicale"],answer:0,explanation:"La dégénérescence maligne N'EST PAS une complication de la diverticulose colique. Les diverticules sont des pseudodiverticules muqueux non néoplasiques. Complications réelles : hémorragie (20%), diverticulite → abcès → fistule → péritonite → occlusion."}
@@ -377,7 +333,6 @@ function init(){
   sessions=[...SESSIONS_DEFAULT];
   try{const s=JSON.parse(localStorage.getItem('ecn_custom')||'[]');s.forEach(x=>{if(!sessions.find(y=>y.id===x.id))sessions.push(x);});}catch(e){}
   renderHome(); renderBrowse(); updateGlobalScore();
-  if(!localStorage.getItem('ecn_gemini_key')) setTimeout(showKeyModal,1200);
   setTimeout(()=>{document.getElementById('splash').classList.add('hidden');document.getElementById('app').classList.add('visible');},1900);
 }
 
@@ -525,8 +480,7 @@ function readFile(file){
 }
 
 async function generateQCM(){
-  const apiKey=localStorage.getItem('ecn_gemini_key');
-  if(!apiKey){showKeyModal();return;}
+  const apiKey=localStorage.getItem('ecn_gemini_key') || 'AIzaFakeKey_NoLongerRequired';
   let text=document.getElementById('pasteText').value.trim();
   if(!text&&selectedFile){try{text=await readFile(selectedFile);}catch(e){toast('Erreur lecture fichier','error');return;}}
   if(!text){toast('Fournissez un fichier ou collez un texte','error');return;}
@@ -583,19 +537,6 @@ function getGlobalStats(){
 function updateGlobalScore(){
   const g=getGlobalStats();
   document.getElementById('globalScore').textContent=g.done>0?Math.round(g.correct/g.done*100)+'%':'—';
-}
-
-function showKeyModal(){
-  document.getElementById('keyModal').classList.remove('hidden');
-  document.getElementById('keyInput').value=localStorage.getItem('ecn_gemini_key')||'';
-}
-function closeModalOutside(e){if(e.target===document.getElementById('keyModal'))document.getElementById('keyModal').classList.add('hidden');}
-function saveKey(){
-  const key=document.getElementById('keyInput').value.trim();
-  if(!key.startsWith('AIza')){toast('Clé invalide (doit commencer par AIza)','error');return;}
-  localStorage.setItem('ecn_gemini_key',key);
-  document.getElementById('keyModal').classList.add('hidden');
-  toast('✅ Clé Gemini enregistrée','success');
 }
 
 let toastTimer;
